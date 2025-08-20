@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  teachers-portal:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=mock
+    depends_on:
+      - mysql
+    networks:
+      - campusconnect
+
+  mysql:
+    image: mysql:8.0
+    container_name: teachers-portal-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: teachers_portal
+      MYSQL_USER: teachers_portal
+      MYSQL_PASSWORD: teachers_portal
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - campusconnect
+
+  # Future: Add other CampusConnect services here
+  # backoffice:
+  #   image: campusconnect/backoffice:latest
+  #   ports:
+  #     - "8081:8080"
+  #   networks:
+  #     - campusconnect
+
+volumes:
+  mysql_data:
+
+networks:
+  campusconnect:
+    driver: bridge
